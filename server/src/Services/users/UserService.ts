@@ -45,4 +45,15 @@ export class UserService implements IUserService {
   async updateRole(id: number, uloga: string): Promise<boolean> {
     return await this.userRepository.updateRole(id, uloga);
   }
+
+  async create(userData: Partial<User>): Promise<User> {
+    const newUser = new User(
+      0,
+      userData.korisnickoIme || "",
+      userData.lozinka || "",
+      userData.email || "",
+      userData.uloga || "korisnik"
+    );
+    return await this.userRepository.create(newUser);
+  }
 }

@@ -19,8 +19,7 @@ const authService: IAuthService = new AuthService(userRepository);
 const authController = new AuthController(authService);
 const userController = new UserController();
 
-app.get("/", (req, res) => {
-  res.send("Server radi!");
-});
+app.use('/api/v1', authController.getRouter());
+app.use('/api/v1', userController.getRouter());
 
 export default app;

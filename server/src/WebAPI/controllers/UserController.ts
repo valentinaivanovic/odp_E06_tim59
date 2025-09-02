@@ -19,6 +19,8 @@ export class UserController {
     // Public routes
     this.router.get("/users", this.getAllUsersPublic.bind(this)); // Public get all users
     this.router.put("/users/public/:id/role", this.updateUserRolePublic.bind(this)); // Public role update
+    this.router.post("/users", this.createUserPublic.bind(this));
+
     
     // Admin routes
     this.router.get("/users/:id", authMiddleware , adminMiddleware, this.getUserById.bind(this));
@@ -104,6 +106,25 @@ export class UserController {
       res.status(500).json({ success: false, message: "Грешка при ажурирању улоге корисника." });
     }
   }
+
+  private async createUserPublic(req: Request, res: Response): Promise<void> {
+  try {
+    const userData = req.body;
+
+    // Opcionalno: validacija korisničkih podataka
+    const rezultat = validacijaPodatakaUser(userData);
+    if (!rezultat.uspesno) {
+      res.status(400).json({ success: false, message: rezultat.poruka });
+      return;
+    }
+
+    const noviKorisnik = await this.userService.create(userData);
+    res.status(201).json(noviKorisnik);
+  } catch (error) {
+    console.error("Greška pri kreiranju korisnika:", error);
+    res.status(500).json({ success: false, message: "Грешка при креирању корисника." });
+  }
+}
 
   public getRouter(): Router {
     return this.router;

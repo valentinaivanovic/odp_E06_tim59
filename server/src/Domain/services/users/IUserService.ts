@@ -8,4 +8,6 @@ export interface IUserService {
     update(user: User): Promise<User>;
     delete(id: number): Promise<boolean>;
     updateRole(id: number, uloga: string): Promise<boolean>;
+    create(userData: Partial<User>): Promise<User>;
+
 }
