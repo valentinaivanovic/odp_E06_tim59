@@ -24,9 +24,11 @@ export class AuthService implements IAuthService {
     
     const existingUser = await this.userRepository.getByUsername(korisnickoIme);
 
-    if (existingUser.id !== 0) {
-      return new UserLoginDto(); // Korisnik već postoji
+    if (existingUser && existingUser.id && existingUser.id !== 0) {
+        return new UserLoginDto(); // Korisnik već postoji
     }
+
+    console.log("Provera existingUser:", existingUser);
 
     // Hash-ujemo lozinku pre čuvanja
     const hashedPassword = await bcrypt.hash(lozinka, this.saltRounds);

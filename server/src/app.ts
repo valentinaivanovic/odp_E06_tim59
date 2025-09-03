@@ -36,6 +36,11 @@ app.use('/api/v1', movieController.getRouter());
 app.use('/api/v1', seriesController.getRouter());
 app.use('/api/v1', triviaController.getRouter());
 
+app.use((req, res, next) => {
+  console.log("Stigao zahtev:", req.method, req.url);
+  next();
+});
+
 app.get("/", (req, res) => {
   res.send("Server radi!");
 });
