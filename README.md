@@ -1,6 +1,7 @@
 🎬 StudentMDB – Platforma za filmove i serije
 
 📌 Opis projekta
+
 StudentMDB je pametna platforma za pregled i upravljanje informacijama o filmovima i serijama.
 Neprijavljeni korisnici mogu samo pregledati katalog.
 Prijavljeni korisnici mogu ocenjivati sadržaj (1–10) i pregledati prosečne ocene i trivia sekciju.
