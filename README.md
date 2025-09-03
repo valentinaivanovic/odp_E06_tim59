@@ -1,3 +1,4 @@
+
 🎬 StudentMDB – Platforma za filmove i serije
 
 📌 Opis projekta
@@ -7,9 +8,11 @@ Neprijavljeni korisnici mogu samo pregledati katalog.
 Prijavljeni korisnici mogu ocenjivati sadržaj (1–10) i pregledati prosečne ocene i trivia sekciju.
 Administrator može dodavati nove filmove i serije sa detaljima (naziv, opis, datum izlaska, žanr, cover slika, trivia). Za serije se dodaju i epizode sa sezonom, brojem epizode, nazivom, kratkim opisom i cover slikom.
 
+---------------------------------------------------
+
 👤 Uloge
 
-Korisnik
+-> KORISNIK
 
 Pregled kataloga
 
@@ -19,11 +22,15 @@ Sortiranje po nazivu ili prosečnoj oceni (rastuće/opadajuće)
 
 Ocenjivanje sadržaja
 
-Administrator
+
+
+-> ADMINISTRATOR
 
 Dodavanje filmova i serija
 
 Upravljanje epizodama i trivia sekcijom
+
+--------------------------------------
 
 ⚙️ Tehnički zahtevi
 
@@ -41,6 +48,8 @@ SOLID principi i čista arhitektura
 
 Dozvoljeni stilovi: TailwindCSS, Bootstrap 5
 
+---------------------------------------------
+
 🚀 Funkcionalnosti
 
 Autentifikacija i autorizacija (klijent + server)
@@ -54,3 +63,11 @@ Autentifikacioni kontekst nad aplikacijom
 Potpuno stilizovan UI
 
 Implementirane sve funkcionalnosti iz specifikacije
+
+------------------------------------------
+
+OSNOVE INFORMACIONE BEZBEDNOSTI 
+
+ODP_E06_TIM59
+
+
