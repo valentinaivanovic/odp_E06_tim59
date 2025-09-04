@@ -19,11 +19,11 @@ const KontrolnaTabla: React.FC = () => {
       if (result.success && result.data) {
         setUsers(result.data);
       } else {
-        setError(result.message || 'Грешка при учитавању корисника.');
+        setError(result.message || 'Greška pri učitavanju korisnika.');
       }
     } catch (err) {
       console.error('Greška pri fetchUsers:', err);
-      setError('Грешка при учитавању корисника.');
+      setError('Greška pri učitavanju korisnika.');
     } finally {
       setLoading(false);
     }
@@ -38,13 +38,13 @@ const KontrolnaTabla: React.FC = () => {
         setUsers(prev => prev.map(user => 
           user.id === userId ? { ...user, uloga: newRole } : user
         ));
-        alert(result.message || 'Улога корисника је успешно ажурирана.');
+        alert(result.message || 'Uloga korisnika je uspešno ažurirana.');
       } else {
-        alert(result.message || 'Грешка при ажурирању улоге.');
+        alert(result.message || 'Greška pri ažuriranju uloge.');
       }
     } catch (err) {
       console.error('Greška pri ažuriranju uloge:', err);
-      alert('Грешка при ажурирању улоге корисника.');
+      alert('Greška pri ažuriranju uloge.');
     }
   };
 
@@ -53,7 +53,7 @@ const KontrolnaTabla: React.FC = () => {
       <div className="min-h-screen bg-cover bg-center flex items-center justify-center" 
            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')" }}>
         <div className="absolute inset-0 bg-black/40"></div>
-        <div className="relative text-lg text-white">Учитавање корисника...</div>
+        <div className="relative text-lg text-white">Učitavanje korisnika...</div>
       </div>
     );
   }
@@ -76,14 +76,14 @@ const KontrolnaTabla: React.FC = () => {
       <div className="absolute inset-0 bg-black/40"></div>
       <div className="relative z-10 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white mb-2">🛠️ Контролна табла</h1>
-          <p className="text-gray-300">Управљајте корисницима и њиховим улогама у систему</p>
+          <h1 className="text-3xl font-bold text-white mb-2">🛠️ Kontrolna tabla</h1>
+          <p className="text-gray-300">Upravljajte korisnicima i njihovim ulogama u sistemu</p>
         </div>
 
         <div className="bg-black/30 backdrop-blur-lg rounded-2xl shadow-2xl border border-[#6B2737] overflow-hidden">
           <div className="px-6 py-4 border-b border-[#6B2737]">
             <h2 className="text-xl font-semibold text-white">
-              👥 Корисници система ({users.length})
+              👥 Korisnici ({users.length})
             </h2>
           </div>
 
@@ -92,9 +92,9 @@ const KontrolnaTabla: React.FC = () => {
               <thead className="bg-black/20">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">ID</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Корисничко име</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Тренутна улога</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Акције</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Korisničko ime</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Uloga</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Akcije</th>
                 </tr>
               </thead>
 
@@ -127,14 +127,14 @@ const KontrolnaTabla: React.FC = () => {
                           onClick={() => handleRoleChange(user.id, user.uloga || 'korisnik', 'korisnik')}
                           className="bg-[#6B2737] hover:bg-[#5A1F30] text-white px-3 py-1 rounded-md text-xs transition-colors duration-200"
                         >
-                          ⬇️ Направи корисником
+                          ⬇️ Npravi korisnikom
                         </button>
                       ) : (
                         <button
                           onClick={() => handleRoleChange(user.id, user.uloga || 'korisnik', 'admin')}
                           className="bg-[#6B2737] hover:bg-[#5A1F30] text-white px-3 py-1 rounded-md text-xs transition-colors duration-200"
                         >
-                          ⬆️ Направи админом
+                          ⬆️ Napravi adminom
                         </button>
                       )}
                     </td>
@@ -147,7 +147,7 @@ const KontrolnaTabla: React.FC = () => {
           {users.length === 0 && (
             <div className="text-center py-12 text-gray-300">
               <div className="text-lg mb-2">📝</div>
-              <p>Нема корисника за приказ.</p>
+              <p>Nema korisnika za prikaz.</p>
             </div>
           )}
         </div>

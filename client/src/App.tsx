@@ -61,7 +61,7 @@ export default function App() {
 
         {/* Zaštićena ruta za admin kontrolnu tablu */}
         <Route
-          path="/dashboard"
+          path="/kontrolna_tabla"
           element={
             prijavljen && currentUser?.uloga === "admin" ? (
               <KontrolnaTabla />

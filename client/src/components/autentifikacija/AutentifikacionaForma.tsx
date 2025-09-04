@@ -49,7 +49,7 @@ const AutentifikacionaForma: React.FC<AuthFormProps> = ({ authApi, onLoginSucces
           setGreska(res.message);
         }
       } else {
-        const res = await authApi.registracija(korisnickoIme, lozinka, email, uloga);
+        const res = await authApi.registracija(korisnickoIme, lozinka, email);
         if (res.success) {
           setUspesno("Uspešna registracija!");
           // automatski login

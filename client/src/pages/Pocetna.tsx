@@ -161,7 +161,7 @@ export default function Pocetna() {
       <div className="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
 
       <div className="relative z-10 text-2xl text-gray-200">
-        Učitavam podatke...
+        Učitavanje...
       </div>
     </div>
   );
