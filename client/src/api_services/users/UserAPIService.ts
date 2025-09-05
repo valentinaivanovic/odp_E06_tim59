@@ -27,7 +27,7 @@ export const userApi = {
       const axiosError = error as { response?: { data?: { message?: string } } };
       return { 
         success: false, 
-        message: axiosError?.response?.data?.message || "Грешка при ажурирању улоге корисника." 
+        message: axiosError?.response?.data?.message || "Greška pri ažuriranju uloge korisnika." 
       };
     }
   },

@@ -1,79 +1,77 @@
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 
-import AutentifikacionaForma from "./components/autentifikacija/AutentifikacionaForma";
-import { authApi } from "./api_services/auth/AuthAPIService";
 import Navigacija from "./components/navigacija/Navigacija";
-import KontrolnaTabla from "./components/kontrolna_tabla/KontrolnaTabla";
 import Pocetna from "./pages/Pocetna";
+import KatalogFilmova from "./pages/KatalogFilmova";
+import AutentifikacionaForma from "./components/autentifikacija/AutentifikacionaForma";
+import KontrolnaTabla from "./components/kontrolna_tabla/KontrolnaTabla";
+import { authApi } from "./api_services/auth/AuthAPIService";
+import type { UserLoginDto } from "./models/auth/UserLoginDto";
 
-export default function App() {
-  const navigate = useNavigate();
-  const [prijavljen, setPrijavljen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<any>(null);
-
-  useEffect(() => {
-    const korisnikStr = localStorage.getItem("korisnik");
-    if (korisnikStr) {
-      setCurrentUser(JSON.parse(korisnikStr));
-      setPrijavljen(true);
-    }
-  }, []);
-
-  const handleLoginSuccess = (userData: any) => {
-    console.log("Prijavljen korisnik:", userData);
-    if (userData?.token) {
-      localStorage.setItem("token", userData.token);
-      localStorage.setItem("korisnik", JSON.stringify(userData));
-    }
-    setCurrentUser(userData);
-    setPrijavljen(true);
-    navigate("/");
-  };
+function App() {
+  // Startujemo uvek kao neprijavljen korisnik
+  const [korisnik, setKorisnik] = useState<UserLoginDto | null>(null);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
     localStorage.removeItem("korisnik");
-    setPrijavljen(false);
-    setCurrentUser(null);
-    navigate("/login");
+    setKorisnik(null);
   };
 
   return (
     <>
-      {/* Navigacija uvek na vrhu */}
-      <Navigacija prijavljen={prijavljen} onLogout={handleLogout} />
+      <Navigacija prijavljen={!!korisnik} onLogout={handleLogout} />
 
       <Routes>
-        {/* Autentifikacija */}
+        {/* Početna stranica - dostupna svima */}
+        <Route path="/" element={<Pocetna />} />
+
+        {/* Login */}
         <Route
           path="/login"
-          element={<AutentifikacionaForma authApi={authApi} onLoginSuccess={handleLoginSuccess} />}
-        />
-        <Route
-          path="/signup"
-          element={<AutentifikacionaForma authApi={authApi} onLoginSuccess={handleLoginSuccess} />}
-        />
-        <Route 
-          path="/" 
-          element={<Pocetna />} 
-        />
-
-        {/* Zaštićena ruta za admin kontrolnu tablu */}
-        <Route
-          path="/kontrolna_tabla"
           element={
-            prijavljen && currentUser?.uloga === "admin" ? (
-              <KontrolnaTabla />
-            ) : (
-              <Navigate to="/login" />
-            )
+            <AutentifikacionaForma
+              authApi={authApi}
+              onLoginSuccess={(user?: UserLoginDto) => {
+                if (user) {
+                  setKorisnik(user);
+                  localStorage.setItem("korisnik", JSON.stringify(user));
+                }
+              }}
+            />
           }
         />
 
-        {/* Početna stranica */}
-        <Route path="/" element={<Navigate to={prijavljen ? "/" : "/login"} />} />
+        {/* Registracija */}
+        <Route
+          path="/signup"
+          element={
+            <AutentifikacionaForma
+              authApi={authApi}
+              onLoginSuccess={(user?: UserLoginDto) => {
+                if (user) {
+                  setKorisnik(user);
+                  localStorage.setItem("korisnik", JSON.stringify(user));
+                }
+              }}
+            />
+          }
+        />
+
+        {/* Katalog i serije dostupni svima */}
+        <Route path="/katalog" element={<KatalogFilmova />} />
+        <Route path="/serije" element={<KatalogFilmova />} />
+
+        {/* Admin stranice dostupne samo prijavljenim adminima */}
+        {korisnik && korisnik.uloga === "admin" && (
+          <Route path="/admin" element={<KontrolnaTabla />} />
+        )}
+
+        {/* Redirect za neprijavljene korisnike koji pokušaju da odu na admin */}
+        {!korisnik && <Route path="/admin" element={<Navigate to="/login" replace />} />}
       </Routes>
     </>
   );
 }
+
+export default App;
