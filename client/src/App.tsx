@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Navigacija from "./components/navigacija/Navigacija";
@@ -8,10 +8,19 @@ import AutentifikacionaForma from "./components/autentifikacija/Autentifikaciona
 import KontrolnaTabla from "./components/kontrolna_tabla/KontrolnaTabla";
 import { authApi } from "./api_services/auth/AuthAPIService";
 import type { UserLoginDto } from "./models/auth/UserLoginDto";
+import KatalogSerija from "./pages/KatalogSerija";
 
 function App() {
   // Startujemo uvek kao neprijavljen korisnik
   const [korisnik, setKorisnik] = useState<UserLoginDto | null>(null);
+
+  // Kada se app pokrene, proveravamo da li već postoji korisnik u localStorage
+  useEffect(() => {
+    const sacuvan = localStorage.getItem("korisnik");
+    if (sacuvan) {
+      setKorisnik(JSON.parse(sacuvan));
+    }
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("korisnik");
@@ -60,15 +69,19 @@ function App() {
 
         {/* Katalog i serije dostupni svima */}
         <Route path="/katalog" element={<KatalogFilmova />} />
-        <Route path="/serije" element={<KatalogFilmova />} />
+
+        <Route path="/serije" element={<KatalogSerija />} />
+
 
         {/* Admin stranice dostupne samo prijavljenim adminima */}
-        {korisnik && korisnik.uloga === "admin" && (
+        {korisnik?.uloga === "admin" && (
           <Route path="/admin" element={<KontrolnaTabla />} />
         )}
 
         {/* Redirect za neprijavljene korisnike koji pokušaju da odu na admin */}
-        {!korisnik && <Route path="/admin" element={<Navigate to="/login" replace />} />}
+        {!korisnik && (
+          <Route path="/admin" element={<Navigate to="/login" replace />} />
+        )}
       </Routes>
     </>
   );
