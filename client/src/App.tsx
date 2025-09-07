@@ -1,24 +1,29 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Navigacija from "./components/navigacija/Navigacija";
 import Pocetna from "./pages/Pocetna";
 import KatalogFilmova from "./pages/KatalogFilmova";
 import AutentifikacionaForma from "./components/autentifikacija/AutentifikacionaForma";
 import KontrolnaTabla from "./components/kontrolna_tabla/KontrolnaTabla";
+import KatalogSerija from "./pages/KatalogSerija";
+import Profil from "./pages/Profil";
+import { ProtectedRoute } from "./components/protected_route/ProtectedRoute";
+import NotFoundStranica from "./pages/NotFound";
 import { authApi } from "./api_services/auth/AuthAPIService";
 import type { UserLoginDto } from "./models/auth/UserLoginDto";
-import KatalogSerija from "./pages/KatalogSerija";
 
 function App() {
-  // Startujemo uvek kao neprijavljen korisnik
   const [korisnik, setKorisnik] = useState<UserLoginDto | null>(null);
 
-  // Kada se app pokrene, proveravamo da li već postoji korisnik u localStorage
   useEffect(() => {
     const sacuvan = localStorage.getItem("korisnik");
     if (sacuvan) {
-      setKorisnik(JSON.parse(sacuvan));
+      const user: UserLoginDto = JSON.parse(sacuvan);
+      // Normalizacija uloge
+      if (user.uloga === "user" || user.uloga === "admin") {
+        setKorisnik(user);
+      }
     }
   }, []);
 
@@ -32,7 +37,7 @@ function App() {
       <Navigacija prijavljen={!!korisnik} onLogout={handleLogout} />
 
       <Routes>
-        {/* Početna stranica - dostupna svima */}
+        {/* Početna stranica */}
         <Route path="/" element={<Pocetna />} />
 
         {/* Login */}
@@ -67,21 +72,25 @@ function App() {
           }
         />
 
-        {/* Katalog i serije dostupni svima */}
-        <Route path="/katalog" element={<KatalogFilmova />} />
+        {/* Profil */}
+        <Route path="/profil" element={<Profil />} />
 
+        {/* Katalogi dostupni svima */}
+        <Route path="/katalog" element={<KatalogFilmova korisnik={korisnik} />} />
         <Route path="/serije" element={<KatalogSerija />} />
 
+        {/* Admin ruta - samo za prijavljenog admina */}
+        <Route
+          path="/kontrolna-tabla"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <KontrolnaTabla />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Admin stranice dostupne samo prijavljenim adminima */}
-        {korisnik?.uloga === "admin" && (
-          <Route path="/admin" element={<KontrolnaTabla />} />
-        )}
-
-        {/* Redirect za neprijavljene korisnike koji pokušaju da odu na admin */}
-        {!korisnik && (
-          <Route path="/admin" element={<Navigate to="/login" replace />} />
-        )}
+        {/* Fallback za sve nepoznate rute */}
+        <Route path="*" element={<NotFoundStranica />} />
       </Routes>
     </>
   );

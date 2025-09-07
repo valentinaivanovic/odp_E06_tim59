@@ -1,5 +1,6 @@
 export interface UserLoginDto {
-   id: number;
-   korisnickoIme: string;
-   uloga?: 'korisnik' | 'admin';
+  id: number;
+  korisnickoIme: string;
+  email: string;
+  uloga: "user" | "admin"; 
 }

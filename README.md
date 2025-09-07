@@ -66,8 +66,6 @@ Implementirane sve funkcionalnosti iz specifikacije
 
 ------------------------------------------
 
-OSNOVE INFORMACIONE BEZBEDNOSTI 
+OSNOVE DISTRIBUIRANOG PROGRAMIRANJA
 
 ODP_E06_TIM59
-
-

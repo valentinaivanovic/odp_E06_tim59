@@ -13,8 +13,6 @@ const DodajSeriju: React.FC<DodajSerijuProps> = ({ onSuccess, onCancel }) => {
     brojEpizoda: 1,
     zanr: "",
     godinaIzdanja: new Date().getFullYear(),
-    triviaPitanje: "",
-    triviaOdgovor: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -126,34 +124,6 @@ const DodajSeriju: React.FC<DodajSerijuProps> = ({ onSuccess, onCancel }) => {
               name="zanr"
               value={formData.zanr}
               onChange={handleChange}
-              className="w-full border border-[#800020] rounded-xl px-3 py-2 bg-transparent text-white focus:outline-none focus:ring-2 focus:ring-[#800020]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-white mb-1">
-              Trivia pitanje *
-            </label>
-            <textarea
-              name="triviaPitanje"
-              value={formData.triviaPitanje}
-              onChange={handleChange}
-              required
-              rows={2}
-              className="w-full border border-[#800020] rounded-xl px-3 py-2 bg-transparent text-white focus:outline-none focus:ring-2 focus:ring-[#800020]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-white mb-1">
-              Trivia odgovor *
-            </label>
-            <input
-              type="text"
-              name="triviaOdgovor"
-              value={formData.triviaOdgovor}
-              onChange={handleChange}
-              required
               className="w-full border border-[#800020] rounded-xl px-3 py-2 bg-transparent text-white focus:outline-none focus:ring-2 focus:ring-[#800020]"
             />
           </div>

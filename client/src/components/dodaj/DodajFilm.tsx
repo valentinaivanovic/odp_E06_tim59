@@ -12,9 +12,7 @@ const DodajFilm: React.FC<DodajFilmFormProps> = ({ onSuccess, onCancel }) => {
     opis: '',
     zanr: '',
     trajanje: '',
-    godinaIzdanja: '',
-    triviaPitanje: '',
-    triviaOdgovor: ''
+    godinaIzdanja: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -104,30 +102,6 @@ const DodajFilm: React.FC<DodajFilmFormProps> = ({ onSuccess, onCancel }) => {
               onChange={handleChange}
               min="1800"
               max={new Date().getFullYear()}
-              className="w-full border border-white/20 rounded px-3 py-2 bg-black/20 text-white focus:outline-none focus:ring-2 focus:ring-[#6B2737]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-white mb-1">Trivia pitanje *</label>
-            <textarea
-              name="triviaPitanje"
-              value={formData.triviaPitanje}
-              onChange={handleChange}
-              required
-              rows={2}
-              className="w-full border border-white/20 rounded px-3 py-2 bg-black/20 text-white focus:outline-none focus:ring-2 focus:ring-[#6B2737]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-white mb-1">Trivia odgovor *</label>
-            <input
-              type="text"
-              name="triviaOdgovor"
-              value={formData.triviaOdgovor}
-              onChange={handleChange}
-              required
               className="w-full border border-white/20 rounded px-3 py-2 bg-black/20 text-white focus:outline-none focus:ring-2 focus:ring-[#6B2737]"
             />
           </div>

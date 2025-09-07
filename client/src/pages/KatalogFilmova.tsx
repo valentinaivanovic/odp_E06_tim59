@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from "react";
 import { triviaApi } from "../api_services/trivies/TriviaAPIService";
 import { movieApi } from "../api_services/movies/MovieAPIService";
@@ -23,7 +22,11 @@ interface Movie {
 type SortKey = "naziv" | "prosecnaOcena";
 type SortOrder = "asc" | "desc";
 
-export default function KatalogFilmova() {
+interface KatalogFilmovaProps {
+  korisnik: UserLoginDto | null;
+}
+
+export default function KatalogFilmova({ korisnik }: KatalogFilmovaProps) {
   const [filmovi, setFilmovi] = useState<Movie[]>([]);
   const [trivije, setTrivije] = useState<Record<number, TriviaDto[]>>({});
   const [greska, setGreska] = useState("");
@@ -51,13 +54,30 @@ export default function KatalogFilmova() {
     fetchFilmovi();
   }, []);
 
+  useEffect(() => {
+    if (filmovi.length > 0) {
+      filmovi.forEach(async (film) => {
+        if (!trivije[film.id]) {
+          try {
+            const data = await triviaApi.getByContent(film.id, "movie");
+            setTrivije((prev) => ({ ...prev, [film.id]: data }));
+          } catch (error) {
+            console.warn(`Greška pri triviji za film ${film.id}:`, error);
+          }
+        }
+      });
+    }
+  }, [filmovi]);
+
   const handleDeleteMovie = async (movie: Movie) => {
     try {
       const result = await movieApi.deleteMovie(movie.id);
       if (result.success) {
         setFilmovi((prev) => prev.filter((f) => f.id !== movie.id));
-        const { [movie.id]: deleted, ...rest } = trivije;
-        setTrivije(rest);
+        setTrivije((prev) => {
+          const { [movie.id]: _, ...rest } = prev;
+          return rest;
+        });
         alert(result.message);
       } else {
         alert(result.message);
@@ -73,42 +93,45 @@ export default function KatalogFilmova() {
     setShowDelete(true);
   };
 
-  const sortiraniFilmovi = () => {
+  function sortiraniFilmovi() {
     let filtrirani = filmovi.filter((f) =>
       f.naziv.toLowerCase().includes(pretraga.toLowerCase())
     );
     filtrirani = filtrirani.sort((a, b) => {
       let cmp = 0;
-      if (sortKey === "naziv") cmp = a.naziv.localeCompare(b.naziv);
-      else cmp = (a.prosecnaOcena ?? 0) - (b.prosecnaOcena ?? 0);
+      if (sortKey === "naziv") {
+        cmp = a.naziv.localeCompare(b.naziv);
+      } else {
+        cmp = (a.prosecnaOcena ?? 0) - (b.prosecnaOcena ?? 0);
+      }
       return sortOrder === "asc" ? cmp : -cmp;
     });
     return filtrirani;
-  };
+  }
 
-  let currentUser: UserLoginDto | null = null;
-  try {
-    const korisnikStr = localStorage.getItem("korisnik");
-    if (korisnikStr) currentUser = JSON.parse(korisnikStr);
-  } catch {}
-
-  if (ucitava) return <div className="p-4 text-center text-white">Učitavanje...</div>;
-  if (greska) return <div className="p-4 text-center text-red-400">{greska}</div>;
+  if (ucitava)
+    return <div className="p-4 text-center text-white">Učitavanje...</div>;
+  if (greska)
+    return <div className="p-4 text-center text-red-400">{greska}</div>;
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      {/* Pozadina */}
       <div
         className="absolute inset-0 bg-cover bg-center filter blur-sm"
         style={{
           backgroundImage:
-            "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')",
+            "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop')",
         }}
       ></div>
       <div className="absolute inset-0 bg-black/40"></div>
 
       <div className="relative z-10 p-6">
-        <h2 className="text-4xl font-bold text-white text-center mb-6">Filmovi</h2>
+        <h2 className="text-4xl font-bold text-white text-center mb-6">
+          Filmovi
+        </h2>
 
+        {/* Filteri i pretraga */}
         <div className="flex justify-between items-end mb-6 gap-4 flex-wrap">
           <div className="flex gap-2">
             <label className="text-white self-center">Sortiraj po:</label>
@@ -139,21 +162,29 @@ export default function KatalogFilmova() {
           />
         </div>
 
+        {/* Grid filmova */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {currentUser?.uloga === "admin" && (
+          {/* Dodaj film samo admin */}
+          {korisnik?.uloga === "admin" && (
             <div
               onClick={() => setDodaj(true)}
-              className="backdrop-blur-lg bg-white/10 border-2 border-dashed border-trulaVisnja rounded-2xl p-6 hover:bg-white/20 transition cursor-pointer flex flex-col items-center justify-center min-h-[400px]"
+              className="border-2 border-dashed border-trulaVisnja rounded-2xl p-6 backdrop-blur-lg bg-white/10 hover:bg-white/20 transition cursor-pointer flex flex-col items-center justify-center min-h-[400px]"
             >
               <div className="text-6xl text-trulaVisnja mb-4">+</div>
-              <h3 className="font-semibold text-lg text-white text-center">Dodaj novi film</h3>
+              <h3 className="font-semibold text-lg text-white text-center">
+                Dodaj novi film
+              </h3>
+              <p className="text-sm text-gray-300 mt-2 text-center">
+                Klikni da dodaš film
+              </p>
             </div>
           )}
 
+          {/* Kartice filmova */}
           {sortiraniFilmovi().map((film) => (
             <div
               key={film.id}
-              className="backdrop-blur-lg bg-white/10 border border-trulaVisnja rounded-2xl p-4 shadow-lg cursor-pointer hover:shadow-xl transition flex flex-col justify-between text-white"
+              className="backdrop-blur-lg bg-white/10 border border-trulaVisnja rounded-2xl p-4 shadow-lg hover:shadow-xl transition flex flex-col justify-between text-white"
             >
               {film.coverUrl && (
                 <img
@@ -162,34 +193,50 @@ export default function KatalogFilmova() {
                   className="mb-3 w-full h-48 object-cover rounded-xl"
                 />
               )}
-              <h3 className="font-semibold text-lg mb-2 line-clamp-1">{film.naziv}</h3>
+              <h3 className="font-semibold text-lg mb-2 line-clamp-1">
+                {film.naziv}
+              </h3>
               <p className="text-sm mb-3 line-clamp-2">{film.opis}</p>
               <div className="space-y-1 mb-3 text-sm">
                 <p>
                   <span className="font-medium">Žanr:</span> {film.zanr ?? "-"}
                 </p>
+                {trivije[film.id] && trivije[film.id][0] && (
+                  <p
+                    className="text-xs text-blue-300 line-clamp-1"
+                    title={trivije[film.id][0].pitanje}
+                  >
+                    <span className="font-medium">Trivia:</span>{" "}
+                    {trivije[film.id][0].pitanje}
+                  </p>
+                )}
               </div>
 
-              <div className="mt-auto" onClick={(e) => e.stopPropagation()}>
+              {/* Box za ocene i akcije */}
+              <div className="mt-auto">
                 <div className="rounded-xl bg-white/10 border border-trulaVisnja p-3 flex flex-col items-center w-full">
                   <div className="flex items-center gap-1 mb-2">
                     <span className="text-sm mr-1">Prosečna ocena:</span>
                     <span className="text-yellow-400 text-lg">⭐</span>
                     <span className="text-base font-semibold">
-                      {film.prosecnaOcena !== null ? Number(film.prosecnaOcena).toFixed(1) : "N/A"}
+                      {film.prosecnaOcena !== null
+                        ? Number(film.prosecnaOcena).toFixed(1)
+                        : "N/A"}
                     </span>
                   </div>
 
-                  {currentUser && (
+                  {/* Samo prijavljeni korisnici mogu da ocenjuju */}
+                  {korisnik && (
                     <Rating
-                      userId={currentUser.id}
+                      userId={korisnik.id}
                       contentId={film.id}
                       contentType="movie"
                       onSuccess={fetchFilmovi}
                     />
                   )}
 
-                  {currentUser?.uloga === "admin" && (
+                  {/* Samo admin može da briše */}
+                  {korisnik?.uloga === "admin" && (
                     <button
                       onClick={() => openDeleteModal(film)}
                       className="w-full px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-1 mt-2"
@@ -203,6 +250,7 @@ export default function KatalogFilmova() {
           ))}
         </div>
 
+        {/* Modal za dodavanje */}
         {showDodaj && (
           <DodajFilm
             onSuccess={() => {
@@ -213,6 +261,7 @@ export default function KatalogFilmova() {
           />
         )}
 
+        {/* Modal za brisanje */}
         <Delete
           isOpen={showDelete}
           onClose={() => setShowDelete(false)}

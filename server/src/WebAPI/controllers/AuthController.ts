@@ -36,17 +36,22 @@ export class AuthController {
 
       const result = await this.authService.prijava(korisnickoIme, lozinka);
 
-      // Proveravamo da li je prijava uspešna
       if (result.id !== 0) {
-        res.status(200).json({success: true, message: 'Uspešna prijava', data: result});
-        return;
+        res.status(200).json({
+          success: true,
+          message: 'Uspešna prijava',
+          data: {
+            id: result.id,
+            korisnickoIme: result.korisnickoIme,
+            uloga: result.uloga 
+          }
+        });
       } else {
-        res.status(401).json({success: false, message: 'Неисправно корисничко име или лозинка'});
-        return;
+        res.status(401).json({ success: false, message: 'Неисправно корисничко име или лозинка' });
       }
     } catch (error) {
       console.log(error);
-      res.status(500).json({success: false, message: error});
+      res.status(500).json({ success: false, message: error });
     }
   }
 
@@ -58,8 +63,6 @@ export class AuthController {
     try {
       const { korisnickoIme, lozinka, email } = req.body;
 
-      //console.log("AuthController registracija:", korisnickoIme, lozinka, email);
-
       const rezultat = validacijaPodatakaAuth(korisnickoIme, lozinka, email);
 
       if (!rezultat.uspesno) {
@@ -69,14 +72,24 @@ export class AuthController {
 
       const result = await this.authService.registracija(korisnickoIme, lozinka, email);
 
-      // Proveravamo da li je registracija uspešna
       if (result.id !== 0) {
-        res.status(201).json({success: true, message: 'Uspešna registracija', data: result});
+        res.status(201).json({
+          success: true,
+          message: 'Uspešna registracija',
+          data: {
+            id: result.id,
+            korisnickoIme: result.korisnickoIme,
+            uloga: result.uloga   
+          }
+        });
       } else {
-        res.status(401).json({success: false, message: 'Регистрација није успела. Корисничко име већ постоји.', });
+        res.status(401).json({ success: false, message: 'Registracija nije uspela. Korisničko ime već postoji.' });
       }
     } catch (error) {
-      res.status(500).json({success: false, message: error instanceof Error ? error.message : (typeof error === 'string' ? error : 'Greška na serveru.')});
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : (typeof error === 'string' ? error : 'Greška na serveru.')
+      });
     }
   }
 
@@ -97,20 +110,27 @@ export class AuthController {
 
       const result = await this.authService.registracijaAdmin(korisnickoIme, lozinka, email);
 
-      // Proveravamo da li je registracija uspešna
       if (result.id !== 0) {
-        res.status(201).json({success: true, message: 'Uspešna registracija admin korisnika', data: result});
+        res.status(201).json({
+          success: true,
+          message: 'Uspešna registracija admin korisnika',
+          data: {
+            id: result.id,
+            korisnickoIme: result.korisnickoIme,
+            uloga: result.uloga 
+          }
+        });
       } else {
-        res.status(401).json({success: false, message: 'Регистрација админа није успела. Корисничко име већ постоји.', });
+        res.status(401).json({ success: false, message: 'Registracija admina nije uspela. Korisničko ime već postoji.' });
       }
     } catch (error) {
-      res.status(500).json({success: false, message: error instanceof Error ? error.message : (typeof error === 'string' ? error : 'Greška na serveru.')});
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : (typeof error === 'string' ? error : 'Greška na serveru.')
+      });
     }
   }
 
-  /**
-   * Getter za router
-   */
   public getRouter(): Router {
     return this.router;
   }

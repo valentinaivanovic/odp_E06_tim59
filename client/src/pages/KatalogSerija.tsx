@@ -17,7 +17,7 @@ interface Series {
   naziv: string;
   opis: string;
   prosecnaOcena: number;
-  brojSezona: number;
+  brojEpizoda: number;
   zanr?: string;
   godinaIzdanja?: number;
   coverUrl?: string;
@@ -195,7 +195,7 @@ export default function KatalogSerija() {
                   <span className="font-medium">Žanr:</span> {serija.zanr ?? "-"}
                 </p>
                 <p>
-                  <span className="font-medium">Sezone:</span> {serija.brojSezona} |{" "}
+                  <span className="font-medium">Epizode:</span> {serija.brojEpizoda} |{" "}
                   <span className="font-medium">Godina:</span> {serija.godinaIzdanja}
                 </p>
               </div>

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Logout from "./Logout";
+import type { UserLoginDto } from "../../models/auth/UserLoginDto";
 
 interface NavigacijaProps {
   prijavljen: boolean;
@@ -12,7 +13,8 @@ export default function Navigacija({ prijavljen, onLogout }: NavigacijaProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showLogout, setShowLogout] = useState(false);
 
-  const getCurrentUser = () => {
+  // Učitaj trenutnog korisnika iz localStorage
+  const getCurrentUser = (): UserLoginDto | null => {
     try {
       const korisnikStr = localStorage.getItem("korisnik");
       return korisnikStr ? JSON.parse(korisnikStr) : null;
@@ -97,13 +99,31 @@ export default function Navigacija({ prijavljen, onLogout }: NavigacijaProps) {
                     <div className="px-4 py-2 border-b border-[#800020]">
                       <p className="text-sm font-medium">Dobrodošli</p>
                       <p className="text-sm text-gray-400">
-                        {currentUser && currentUser.uloga === "admin"
-                          ? "Admin"
-                          : "Korisnik"}
+                        {currentUser?.uloga === "admin" ? "Admin" : "Korisnik"}
                       </p>
                     </div>
 
-                    {/* Samo Logout */}
+                    {/* Moj Profil */}
+                    <Link
+                      to="/profil"
+                      className="block px-4 py-2 text-sm text-white hover:bg-[#800020]/60 transition-colors"
+                      onClick={() => setDropdownOpen(false)}
+                    >
+                      👤 Profil
+                    </Link>
+
+                    {/* Kontrolna tabla - samo za admina */}
+                    {currentUser?.uloga === "admin" && (
+                      <Link
+                        to="/dashboard"
+                        className="block px-4 py-2 text-sm text-white hover:bg-[#800020]/60 transition-colors"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        📊 Kontrolna tabla
+                      </Link>
+                    )}
+
+                    {/* Logout */}
                     <button
                       onClick={() => {
                         setShowLogout(true);

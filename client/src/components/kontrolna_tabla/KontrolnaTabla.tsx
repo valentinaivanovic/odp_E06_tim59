@@ -17,7 +17,12 @@ const KontrolnaTabla: React.FC = () => {
     try {
       const result = await userApi.getAllUsers();
       if (result.success && result.data) {
-        setUsers(result.data);
+        // Map API 'korisnik' -> frontend 'user'
+        const mappedUsers: UserLoginDto[] = result.data.map(u => ({
+          ...u,
+          uloga: u.uloga === 'user' ? 'user' : 'admin',
+        }));
+        setUsers(mappedUsers);
       } else {
         setError(result.message || 'Greška pri učitavanju korisnika.');
       }
@@ -29,13 +34,15 @@ const KontrolnaTabla: React.FC = () => {
     }
   };
 
-  const handleRoleChange = async (userId: number, currentRole: string, newRole: 'korisnik' | 'admin') => {
+  const handleRoleChange = async (userId: number, currentRole: 'user' | 'admin', newRole: 'user' | 'admin') => {
     if (currentRole === newRole) return;
 
     try {
-      const result = await userApi.updateUserRole(userId, newRole);
+      // Map frontend 'user' -> API 'korisnik'
+      const apiRole = newRole === 'user' ? 'korisnik' : 'admin';
+      const result = await userApi.updateUserRole(userId, apiRole);
       if (result.success) {
-        setUsers(prev => prev.map(user => 
+        setUsers(prev => prev.map(user =>
           user.id === userId ? { ...user, uloga: newRole } : user
         ));
         alert(result.message || 'Uloga korisnika je uspešno ažurirana.');
@@ -48,32 +55,11 @@ const KontrolnaTabla: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-cover bg-center flex items-center justify-center" 
-           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')" }}>
-        <div className="absolute inset-0 bg-black/40"></div>
-        <div className="relative text-lg text-white">Učitavanje korisnika...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-cover bg-center flex items-center justify-center" 
-           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')" }}>
-        <div className="absolute inset-0 bg-black/40"></div>
-        <div className="relative text-lg text-red-400">{error}</div>
-      </div>
-    );
-  }
+  if (loading) return <div>Učitavanje korisnika...</div>;
+  if (error) return <div className="text-red-400">{error}</div>;
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center py-8"
-      style={{ backgroundImage: "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')" }}
-    >
-      <div className="absolute inset-0 bg-black/40"></div>
+    <div className="min-h-screen flex items-center justify-center bg-gray-900 py-8">
       <div className="relative z-10 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-white mb-2">🛠️ Kontrolna tabla</h1>
@@ -94,7 +80,7 @@ const KontrolnaTabla: React.FC = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">ID</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Korisničko ime</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Uloga</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Akcije</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Akcija</th>
                 </tr>
               </thead>
 
@@ -118,20 +104,20 @@ const KontrolnaTabla: React.FC = () => {
                           ? 'bg-red-600 text-white'
                           : 'bg-green-600 text-white'
                       }`}>
-                        {user.uloga === 'admin' ? '🔑 Админ' : '👤 Корисник'}
+                        {user.uloga === 'admin' ? '🔑 Admin' : '👤 Korisnik'}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                       {user.uloga === 'admin' ? (
                         <button
-                          onClick={() => handleRoleChange(user.id, user.uloga || 'korisnik', 'korisnik')}
+                          onClick={() => handleRoleChange(user.id, user.uloga, 'user')}
                           className="bg-[#6B2737] hover:bg-[#5A1F30] text-white px-3 py-1 rounded-md text-xs transition-colors duration-200"
                         >
-                          ⬇️ Npravi korisnikom
+                          ⬇️ Napravi korisnikom
                         </button>
                       ) : (
                         <button
-                          onClick={() => handleRoleChange(user.id, user.uloga || 'korisnik', 'admin')}
+                          onClick={() => handleRoleChange(user.id, user.uloga, 'admin')}
                           className="bg-[#6B2737] hover:bg-[#5A1F30] text-white px-3 py-1 rounded-md text-xs transition-colors duration-200"
                         >
                           ⬆️ Napravi adminom

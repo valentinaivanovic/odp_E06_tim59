@@ -91,13 +91,6 @@ export class SeriesController {
         res.status(400).json({ success: false, message: rezultat.poruka });
         return;
       }
-
-      // Validate trivia data
-      if (!triviaPitanje || !triviaOdgovor) {
-        res.status(400).json({ success: false, message: "Триvia питање и одговор су обавезни" });
-        return;
-      }
-      
       const series = await this.seriesService.create(seriesOnlyData);
       if (series && series.id !== 0) {
         // Create trivia for the series

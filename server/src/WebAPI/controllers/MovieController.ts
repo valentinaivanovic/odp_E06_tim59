@@ -81,12 +81,6 @@ export class MovieController {
         res.status(400).json({ success: false, message: rezultat.poruka });
         return;
       }
-
-      // Validate trivia data
-      if (!triviaPitanje || !triviaOdgovor) {
-        res.status(400).json({ success: false, message: "Триvia питање и одговор су обавезни" });
-        return;
-      }
       
       const movie = await this.movieService.create(movieOnlyData);
       if (movie && movie.id !== 0) {
